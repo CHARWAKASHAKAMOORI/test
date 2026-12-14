@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Royal Table – QR Ordering Demo</title>
+<meta name="claude:search" content="A demo of a restaurant QR ordering system with two tables. Customers browse a menu with photo spots and place orders; an admin screen shows table status and a kitchen screen shows approved orders. Classic royal gold and navy look, like a restaurant ordering app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#faf6ea;--card:#fffdf5;--ink:#1d1a14;--mute:#6b6552;--gold:#b8901f;--gold2:#e2c15a;--navy:#14213d;--line:#e5d9b0;--ok:#2e7d4f;--warn:#c4731a;--blue:#2f5d9e;--grey:#8a8470;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141c;--card:#1b1e2a;--ink:#f3ecd6;--mute:#a79f86;--gold:#e2c15a;--gold2:#b8901f;--navy:#0b1226;--line:#3a3524;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141c;--card:#1b1e2a;--ink:#f3ecd6;--mute:#a79f86;--gold:#e2c15a;--gold2:#b8901f;--navy:#0b1226;--line:#3a3524;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;-webkit-text-size-adjust:100%;touch-action:manipulation;padding-bottom:96px}
+header{background:var(--navy);color:#e2c15a;text-align:center;padding:16px 12px;border-bottom:3px solid var(--gold)}
+header h1{margin:0;font-size:22px;letter-spacing:2px}header p{margin:2px 0 0;font-size:13px;color:#d9cfae}
+main{max-width:640px;margin:0 auto;padding:14px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;align-items:center}
+.pic{width:76px;height:76px;flex:none;border-radius:10px;border:2px dashed var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:12px;text-align:center;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.pic.has{border-style:solid}
+.pic input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.info{flex:1;min-width:0}.info b{display:block;font-size:16px}.info span{color:var(--gold);font-weight:bold}
+.qty{display:flex;align-items:center;gap:8px}
+button{font-family:inherit;cursor:pointer}
+.qb{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-size:20px;line-height:1}
+.btn{background:var(--gold);color:#1d1a14;border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:bold;width:100%}
+.btn.sm{width:auto;padding:8px 12px;font-size:14px}.btn.alt{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+.cartbar{position:sticky;bottom:80px;background:var(--navy);color:#e2c15a;border-radius:12px;padding:12px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cartbar .btn{width:auto;padding:10px 16px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.tcard{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--grey);border-radius:12px;padding:12px}
+.tcard h3{margin:0 0 4px}.badge{display:inline-block;color:#fff;border-radius:20px;padding:2px 10px;font-size:13px}
+.s-empty{--c:var(--grey)}.s-reserved{--c:var(--blue)}.s-ordering{--c:var(--warn)}.s-pay{--c:var(--ok)}
+.tcard{border-top-color:var(--c)}.badge{background:var(--c)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.order{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:10px}
+.order h4{margin:0 0 6px;font-size:17px}.order ul{margin:0 0 8px;padding-left:18px}
+h2{font-size:18px;margin:18px 0 8px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--navy);display:flex;border-top:3px solid var(--gold);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{flex:1;text-align:center;color:#d9cfae;text-decoration:none;padding:12px 2px;font-size:13px}
+nav a.on{color:#e2c15a;font-weight:bold;background:rgba(226,193,90,.12)}
+.empty{color:var(--mute);text-align:center;padding:20px}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:20px;z-index:5}
+.logo{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;border:2px dashed var(--gold2);background-size:cover;background-position:center;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}
+.logo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pay{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:16px;margin-top:14px;text-align:center}
+.pay h3{margin:0 0 4px;color:var(--gold)}.qrbox{background:#fff;border-radius:12px;padding:10px;width:240px;max-width:100%;margin:10px auto}
+.qrbox svg,.qrbox img{width:100%;height:auto;display:block}
+.pay a.btn{display:block;text-decoration:none;text-align:center;margin-top:8px}
+.fld{display:block;width:100%;font-family:inherit;font-size:16px;padding:12px;margin:0 0 8px;border:1.5px solid var(--gold);border-radius:10px;background:var(--card);color:var(--ink)}
+.filebtn{position:relative;display:block;overflow:hidden;text-align:center}.filebtn input{position:absolute;inset:0;opacity:0}
+nav a{font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo" title="Tap to add logo">👑<input type="file" accept="image/*" id="logoin"></div>
+  <h1>ROYAL TABLE</h1><p id="hsub"></p>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+var KEY='royal-table-demo-v1';
+var MENU0=[
+ {id:1,name:'Masala Dosa',price:90},{id:2,name:'Paneer Curry',price:180},
+ {id:3,name:'Veg Biryani',price:160},{id:4,name:'Butter Naan',price:40},
+ {id:5,name:'Lime Soda',price:50},{id:6,name:'Masala Tea',price:30}];
+function fresh(){return {menu:MENU0.map(function(m){return {id:m.id,name:m.name,price:m.price,img:''}}),
+ tables:{1:'empty',2:'empty'},orders:[],next:1,logo:'',upi:'',payee:'',qrimg:''}}
+var S=fresh(), cart={}, toast='';
+try{var raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast='Photo is too big to save – try a smaller one';draw()}}
+window.addEventListener('storage',function(e){if(e.key===KEY){try{S=JSON.parse(e.newValue)||S;draw()}catch(x){}}});
+function view(){var h=(location.hash||'#table-1').slice(1);return h}
+window.addEventListener('hashchange',draw);
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){return '₹'+n}
+function item(id){return S.menu.filter(function(m){return m.id==id})[0]}
+function total(o){var t=0;for(var k in o.items){t+=item(k).price*o.items[k]}return t}
+var LBL={empty:'Empty',reserved:'Reserved',ordering:'Ordering',pay:'Ready to pay'};
+function imgStyle(m){return m.img?'style="background-image:url('+m.img+')"':''}
+function shrink(file,cb,max){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+ var s=Math.min(1,(max||260)/Math.max(im.width,im.height)),c=document.createElement('canvas');
+ c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ cb(c.toDataURL('image/jpeg',0.7))};im.src=r.result};r.readAsDataURL(file)}
+function nav(){var v=view(),t=[['table-1','Table 1'],['table-2','Table 2'],['admin','Admin'],['kitchen','Kitchen']];
+ document.getElementById('nav').innerHTML=t.map(function(x){return '<a href="#'+x[0]+'" class="'+(v==x[0]?'on':'')+'">'+x[1]+'</a>'}).join('')}
+function payBox(n){var bill=0;S.orders.forEach(function(x){if(x.table==n)bill+=total(x)});if(!bill)return '';
+ var h='<div class="pay"><h3>Pay your bill</h3><p class="sub">Table '+n+' · Total <b>'+money(bill)+'</b></p>';
+ if(S.upi&&window.qrcode){var u='upi://pay?pa='+encodeURIComponent(S.upi)+'&pn='+encodeURIComponent(S.payee||'Royal Table')+'&am='+bill+'&cu=INR&tn='+encodeURIComponent('Table '+n);
+  var q=qrcode(0,'M');q.addData(u);q.make();
+  h+='<div class="qrbox">'+q.createSvgTag({cellSize:6,margin:2,scalable:true})+'</div><p class="sub">Scan with any UPI app: GPay, PhonePe, Paytm</p><a class="btn" href="'+u+'">Open my UPI app</a>'}
+ else if(S.qrimg){h+='<div class="qrbox"><img alt="Payment QR code" src="'+S.qrimg+'"></div><p class="sub">Scan to pay, then show the screen to staff</p>'}
+ else h+='<p class="sub">Payment QR is not set up yet. Please ask the staff.</p>';
+ return h+'</div>'}
+function customer(n){
+ var o='<p class="sub">Welcome! You are at <b>Table '+n+'</b>. Choose your dishes and press Place Order.</p>',cnt=0,sum=0;
+ S.menu.forEach(function(m){var q=cart[m.id]||0;cnt+=q;sum+=q*m.price;
+  o+='<div class="item"><div class="pic '+(m.img?'has':'')+'" '+imgStyle(m)+'>'+(m.img?'':'Photo')+'</div>'+
+  '<div class="info"><b>'+esc(m.name)+'</b><span>'+money(m.price)+'</span></div>'+
+  '<div class="qty"><button class="qb" data-a="dec" data-id="'+m.id+'">−</button><b>'+q+'</b><button class="qb" data-a="inc" data-id="'+m.id+'">+</button></div></div>'});
+ if(cnt)o+='<div class="cartbar"><span>'+cnt+' items · '+money(sum)+'</span><button class="btn" data-a="order" data-t="'+n+'">Place Order</button></div>';
+ var mine=S.orders.filter(function(x){return x.table==n});
+ if(mine.length){o+='<h2>Your orders</h2>';mine.forEach(function(x){o+='<div class="order"><b>Order #'+x.id+'</b> – '+(x.status=='new'?'Waiting for staff':x.status=='approved'?'In the kitchen':'Ready!')+'</div>'});
+  o+='<button class="btn alt" data-a="bill" data-t="'+n+'">Ask for the bill</button>'+payBox(n)}
+ return o}
+function admin(){
+ var o='<h2>Tables</h2><div class="tgrid">';
+ [1,2].forEach(function(n){var st=S.tables[n],bill=0;S.orders.forEach(function(x){if(x.table==n)bill+=total(x)});
+  o+='<div class="tcard s-'+st+'"><h3>Table '+n+'</h3><span class="badge">'+LBL[st]+'</span>'+(bill?'<p>Bill: <b>'+money(bill)+'</b></p>':'')+
+  '<div class="row"><button class="btn sm alt" data-a="st" data-t="'+n+'" data-v="reserved">Reserve</button>'+
+  '<button class="btn sm alt" data-a="st" data-t="'+n+'" data-v="pay">Ready to pay</button>'+
+  '<button class="btn sm" data-a="clear" data-t="'+n+'">Paid / Clear</button></div></div>'});
+ o+='</div><h2>New orders</h2>';
+ var nw=S.orders.filter(function(x){return x.status=='new'});
+ if(!nw.length)o+='<div class="empty">No new orders</div>';
+ nw.forEach(function(x){o+=ord(x,'<button class="btn sm" data-a="ok" data-id="'+x.id+'">OK – send to kitchen</button>')});
+ o+='<h2>Menu photos &amp; prices</h2><p class="sub">Tap a photo box to add a picture of the dish. Tap the logo at the top to add your restaurant logo.</p>';
+ S.menu.forEach(function(m){o+='<div class="item"><div class="pic '+(m.img?'has':'')+'" '+imgStyle(m)+'>'+(m.img?'':'+ Photo')+'<input type="file" accept="image/*" data-pic="'+m.id+'"></div><div class="info"><b>'+esc(m.name)+'</b><span>'+money(m.price)+'</span></div></div>'});
+ o+='<h2>Payment QR</h2><p class="sub">Type the restaurant UPI ID and the customer sees a QR with the exact bill amount. Or upload your own QR picture.</p>'+
+  '<input class="fld" data-set="upi" placeholder="UPI ID, e.g. name@bank" value="'+esc(S.upi||'')+'" autocapitalize="off" autocomplete="off">'+
+  '<input class="fld" data-set="payee" placeholder="Restaurant name" value="'+esc(S.payee||'')+'">'+
+  '<div class="btn alt filebtn">Upload my own QR picture<input type="file" accept="image/*" data-qr="1"></div><br>';
+ o+='<button class="btn alt" data-a="reset">Reset demo</button>';return o}
+function ord(x,btn){var l='';for(var k in x.items)l+='<li>'+x.items[k]+' × '+esc(item(k).name)+'</li>';
+ return '<div class="order"><h4>Table '+x.table+' · Order #'+x.id+'</h4><ul>'+l+'</ul>'+btn+'</div>'}
+function kitchen(){var o='<p class="sub">Approved orders appear here with the table number.</p>';
+ var k=S.orders.filter(function(x){return x.status=='approved'});
+ if(!k.length)o+='<div class="empty">No orders in the kitchen</div>';
+ k.forEach(function(x){o+=ord(x,'<button class="btn sm" data-a="done" data-id="'+x.id+'">Done – food ready</button>')});return o}
+function draw(){nav();var v=view(),a=document.getElementById('app'),h='';
+ var lg=document.getElementById('logo');lg.style.backgroundImage=S.logo?'url('+S.logo+')':'';lg.firstChild.nodeValue=S.logo?'':'👑';
+ var t={'table-1':'Customer menu · Table 1','table-2':'Customer menu · Table 2',admin:'Admin panel',kitchen:'Kitchen screen'};
+ document.getElementById('hsub').textContent=t[v]||t['table-1'];
+ if(v=='table-2')h=customer(2);else if(v=='admin')h=admin();else if(v=='kitchen')h=kitchen();else h=customer(1);
+ if(toast){h+='<div class="toast">'+toast+'</div>';setTimeout(function(){toast='';var e=document.querySelector('.toast');if(e)e.remove()},2200)}
+ a.innerHTML=h}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,id=+b.dataset.id,t=+b.dataset.t;
+ if(a=='inc')cart[id]=(cart[id]||0)+1;
+ if(a=='dec'&&cart[id])cart[id]--;
+ if(a=='order'){S.orders.push({id:S.next++,table:t,items:JSON.parse(JSON.stringify(cart)),status:'new'});
+  for(var k in cart)if(!cart[k])delete S.orders[S.orders.length-1].items[k];cart={};S.tables[t]='ordering';toast='Order sent! Staff will confirm.';save()}
+ if(a=='bill'){S.tables[t]='pay';toast='Staff will bring your bill';save()}
+ if(a=='ok'||a=='done'){S.orders.forEach(function(x){if(x.id==id)x.status=a=='ok'?'approved':'done'});save()}
+ if(a=='st'){S.tables[t]=b.dataset.v;save()}
+ if(a=='clear'){S.orders=S.orders.filter(function(x){return x.table!=t});S.tables[t]='empty';save()}
+ if(a=='reset'){S=fresh();cart={};save()}
+ draw()});
+document.addEventListener('change',function(e){var i=e.target;
+ if(i.dataset&&i.dataset.set){S[i.dataset.set]=i.value.trim();save();draw();return}
+ if(i.dataset&&i.dataset.qr&&i.files[0]){shrink(i.files[0],function(d){S.qrimg=d;save();draw()},700);return}if(i.id=='logoin'&&i.files[0]){shrink(i.files[0],function(d){S.logo=d;save();draw()})}
+ if(i.dataset&&i.dataset.pic&&i.files[0]){shrink(i.files[0],function(d){item(i.dataset.pic).img=d;save();draw()})}});
+draw();
+</script>
+</body>
+</html>
